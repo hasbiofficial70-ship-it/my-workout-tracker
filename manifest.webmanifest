@@ -1,11 +1,11 @@
 {
-  "name": "My Workout Tracker",
-  "short_name": "Workout",
-  "start_url": "./index.html",
+  "name": "Workout Planner - MoveDay",
+  "short_name": "MoveDay",
+  "start_url": "./",
   "display": "standalone",
-  "background_color": "#0b0b0c",
-  "theme_color": "#101010",
-  "description": "Aplikasi pribadi untuk jadwal dan catatan workout.",
+  "background_color": "#f6f7fb",
+  "theme_color": "#f7f8fa",
+  "description": "Jadwal workout mingguan dengan dumbbell 5 kg.",
   "icons": [
     {
       "src": "icon-192.png",

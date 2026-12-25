@@ -1,17 +1,22 @@
-MY WORKOUT TRACKER
+WORKOUT PLANNER PWA — MOVEDAY
 
 Isi folder:
-- index.html: aplikasi utama
-- manifest.webmanifest + icon: identitas aplikasi yang bisa dipasang
-- sw.js: cache offline setelah aplikasi pertama kali dibuka melalui HTTPS
+- index.html
+- manifest.webmanifest
+- sw.js
+- icon-192.png
+- icon-512.png
 
-CARA MEMASANG DI ANDROID
-1. Upload seluruh isi folder ini ke layanan hosting statis yang menyediakan HTTPS (misalnya GitHub Pages atau Netlify).
-2. Buka alamat HTTPS aplikasi melalui Chrome Android.
-3. Pilih menu ⋮ > Tambahkan ke layar utama / Install app.
-4. Buka dari ikon Workout di layar utama.
+CARA UPDATE REPOSITORY GITHUB
+1. Buka repository my-workout-tracker.
+2. Pilih Add file > Upload files.
+3. Upload/replace kelima file di atas (README.txt juga opsional).
+4. Commit changes.
+5. Pastikan Settings > Pages memakai Deploy from a branch, branch main, folder / (root).
+6. Buka URL GitHub Pages milik repository, lalu refresh.
 
-Catatan:
-- Membuka index.html langsung dari penyimpanan HP tetap bisa untuk mencoba fitur utama, tetapi pemasangan PWA dan mode offline memerlukan hosting HTTPS.
-- Catatan latihan disimpan lokal di browser/perangkat. Gunakan Ekspor data untuk membuat cadangan.
-- Program awal menggunakan satu dumbbell 5 kg dan berat badan, dengan intensitas pemula-menengah yang konservatif. Sesuaikan gerakan jika alat atau kemampuan berubah.
+CATATAN VIDEO
+Aplikasi sudah memiliki area pemutar video di setiap gerakan, tetapi klip demonstrasi manusia asli yang cocok untuk setiap gerakan belum disertakan. Jangan menganggap klip stok umum sebagai tutorial teknik gerakan. Video perlu ditambahkan setelah sumber klip gerakan yang tepat dan izin penggunaannya dipastikan. Versi ini tetap dapat dipakai untuk jadwal, panduan teks, checklist, timer, dan riwayat.
+
+PWA/offline:
+Halaman dan file inti dicache oleh service worker setelah pertama kali dibuka melalui HTTPS (misalnya GitHub Pages). Data checklist disimpan di localStorage browser perangkat.
