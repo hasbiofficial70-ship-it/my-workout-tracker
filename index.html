@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101010">
+<meta name="description" content="Workout tracker pribadi untuk jadwal, sesi latihan, timer, dan progres.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>My Workout Tracker</title>
+<style>
+:root{--bg:#0b0b0c;--panel:#151517;--panel2:#1d1d20;--line:#2b2b30;--text:#f4f4f5;--muted:#a1a1aa;--white:#fff;--soft:#d4d4d8;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;padding-bottom:88px}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+header{padding:22px 18px 14px;position:sticky;top:0;background:rgba(11,11,12,.94);backdrop-filter:blur(12px);z-index:5;border-bottom:1px solid #202024}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.eyebrow{font-size:11px;letter-spacing:1.8px;color:var(--muted);text-transform:uppercase}.brand{font-size:21px;font-weight:850;letter-spacing:-.6px;margin-top:2px}.date{color:var(--muted);font-size:12px;margin-top:4px}
+.iconbtn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:12px;padding:10px}
+main{max-width:760px;margin:auto;padding:16px}
+.screen{display:none}.screen.active{display:block}
+.hero{background:linear-gradient(135deg,#242427,#111113 70%);border:1px solid #343438;border-radius:22px;padding:20px;margin-bottom:16px}
+.hero small{color:#b8b8be}.hero h1{font-size:25px;line-height:1.15;margin:8px 0}.hero p{color:var(--muted);font-size:13px;margin:0 0 16px}
+.primary,.secondary,.danger{border:0;border-radius:13px;padding:12px 16px;font-weight:750}.primary{background:#f4f4f5;color:#111}.secondary{background:#29292e;color:#fff;border:1px solid #3a3a40}.danger{background:#3a2022;color:#ffdadd;border:1px solid #63363a}
+button:disabled{opacity:.45;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}.stat b{font-size:23px;display:block}.stat span{font-size:12px;color:var(--muted)}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px}.sectionhead h2{font-size:16px;margin:0}.muted{color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px;margin-bottom:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.rowstart{display:flex;align-items:center;gap:10px}.tag{font-size:10px;color:#d4d4d8;border:1px solid #414147;border-radius:30px;padding:5px 9px;white-space:nowrap}
+h3{font-size:15px;margin:0 0 5px}.sub{font-size:12px;color:var(--muted);line-height:1.5}
+.day{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:rgba(17,17,19,.97);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:10}
+.nav button{background:none;border:0;color:#92929a;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px 9px}.nav button strong{font-size:19px;font-weight:500}.nav button.active{color:#fff}
+.listitem{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #29292d}.listitem:last-child{border:0}
+.num{width:27px;height:27px;border-radius:9px;background:#2b2b30;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+.pillrow{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.pill{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:8px 12px;border-radius:30px;font-size:12px}.pill.active{background:#eee;color:#111;border-color:#eee}
+.exercise{background:#19191c;border:1px solid #303035;border-radius:14px;padding:13px;margin:9px 0}
+.exercise label{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}.exercise input{accent-color:#fff;width:18px;height:18px}
+.sets{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.setcheck{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px;background:#242428;padding:6px 8px;border-radius:9px}
+input[type=checkbox]{accent-color:#fff}
+.timerbox{text-align:center;background:#101012;border:1px solid #333;border-radius:18px;padding:20px;margin:14px 0}
+.timer{font-size:48px;font-weight:850;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}.field label{font-size:12px;color:var(--muted)}.field input,.field select,.field textarea{background:#202024;border:1px solid #3a3a40;color:#fff;border-radius:11px;padding:11px;width:100%}
+.bar{height:8px;background:#303035;border-radius:20px;overflow:hidden}.bar>i{display:block;height:100%;background:#eee;width:0}
+.smallbtn{background:#29292e;border:1px solid #414147;color:#fff;border-radius:10px;padding:8px 10px;font-size:12px}
+.note{background:#202024;border-left:3px solid #aaa;border-radius:8px;padding:11px;color:#c7c7cd;font-size:12px;line-height:1.55}
+.empty{text-align:center;padding:28px 14px;color:var(--muted)}
+@media(min-width:600px){main{padding:22px}.hero{padding:25px}.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><div class="eyebrow">PERSONAL FITNESS</div><div class="brand">MY WORKOUT TRACKER</div><div class="date" id="todayLabel"></div></div><button class="iconbtn" onclick="showScreen('settings')" aria-label="Pengaturan">⚙</button></div></header>
+<main>
+<section id="home" class="screen active">
+ <div class="hero"><small id="greeting">Rencana latihanmu</small><h1 id="heroTitle">Mulai dengan konsisten.</h1><p id="heroDesc">Catat sesi latihan dan lihat perkembanganmu dari waktu ke waktu.</p><button class="primary" id="heroAction" onclick="startToday()">Mulai latihan →</button></div>
+ <div class="grid">
+  <div class="stat"><b id="weekCount">0</b><span>Sesi minggu ini</span></div><div class="stat"><b id="totalCount">0</b><span>Total sesi selesai</span></div><div class="stat"><b id="streakCount">0</b><span>Hari aktif beruntun</span></div><div class="stat"><b id="minuteCount">0</b><span>Menit tercatat</span></div>
+ </div>
+ <div class="sectionhead"><h2>Jadwal minggu ini</h2><button class="smallbtn" onclick="showScreen('schedule')">Lihat semua</button></div><div id="weekPreview"></div>
+ <div class="note">Utamakan teknik yang nyaman dan gerakan terkontrol. Hentikan latihan jika terasa nyeri, pusing, atau tidak enak badan. Istirahat juga bagian dari program.</div>
+</section>
+<section id="schedule" class="screen">
+ <div class="sectionhead"><h2>Jadwal latihan</h2><span class="tag">PPL + pemulihan</span></div>
+ <div class="pillrow" id="scheduleFilters"></div><div id="scheduleList"></div>
+</section>
+<section id="session" class="screen">
+ <div class="row"><div><div class="eyebrow">WORKOUT SESSION</div><h2 id="sessionTitle" style="margin:4px 0">Latihan hari ini</h2></div><button class="smallbtn" onclick="showScreen('schedule')">Keluar</button></div>
+ <p class="sub" id="sessionSubtitle"></p>
+ <div class="timerbox"><div class="sub">WAKTU ISTIRAHAT</div><div class="timer" id="timerDisplay">01:00</div><div class="row" style="justify-content:center;margin-top:10px"><button class="secondary" onclick="timerAdjust(-15)">−15 dtk</button><button class="primary" id="timerToggle" onclick="toggleTimer()">Mulai timer</button><button class="secondary" onclick="timerAdjust(15)">+15 dtk</button></div></div>
+ <div class="sectionhead"><h2>Pemanasan</h2><span class="tag">5–7 menit</span></div><div id="warmupList"></div>
+ <div class="sectionhead"><h2>Latihan utama</h2><span class="tag" id="exerciseProgress">0 selesai</span></div><div id="exerciseList"></div>
+ <div class="sectionhead"><h2>Pendinginan</h2><span class="tag">5 menit</span></div><div id="cooldownList"></div>
+ <div class="field"><label>Catatan sesi (opsional)</label><textarea id="sessionNote" rows="2" placeholder="Contoh: gerakan terasa nyaman..."></textarea></div>
+ <div class="field"><label>Durasi latihan (menit)</label><input type="number" id="sessionMinutes" min="1" max="180" value="35"></div>
+ <button class="primary" style="width:100%" onclick="finishSession()">Selesaikan sesi ✓</button>
+</section>
+<section id="progress" class="screen">
+ <div class="sectionhead"><h2>Progress & riwayat</h2></div>
+ <div class="grid"><div class="stat"><b id="pTotal">0</b><span>Sesi selesai</span></div><div class="stat"><b id="pMinutes">0</b><span>Total menit</span></div></div>
+ <div class="sectionhead"><h2>Konsistensi 7 hari</h2></div><div class="card" id="weeklyBars"></div>
+ <div class="sectionhead"><h2>Riwayat latihan</h2><button class="smallbtn" onclick="exportData()">Ekspor data</button></div><div id="historyList"></div>
+</section>
+<section id="settings" class="screen">
+ <div class="sectionhead"><h2>Pengaturan</h2></div>
+ <div class="card"><h3>Profil latihan</h3><div class="field"><label>Nama panggilan (opsional)</label><input id="profileName" placeholder="Nama kamu"></div><div class="field"><label>Peralatan</label><select id="equipment"><option>Dumbbell 5 kg (1 buah)</option><option>Dumbbell dengan beban yang bisa diatur</option><option>Berat badan saja</option></select></div><button class="primary" onclick="saveSettings()">Simpan pengaturan</button></div>
+ <div class="card"><h3>Jadwal mingguan</h3><p class="sub">Template awal: Senin Push, Selasa Pull, Rabu pemulihan, Kamis Legs, Jumat istirahat aktif, Sabtu istirahat, Minggu istirahat. Kamu bisa memilih sesi dari tab Jadwal.</p></div>
+ <div class="card"><h3>Cadangan data</h3><p class="sub">Data disimpan di perangkat/browser ini. Ekspor secara berkala agar punya salinan.</p><button class="secondary" onclick="exportData()">Unduh cadangan JSON</button> <button class="danger" onclick="resetData()">Hapus semua data</button></div>
+ <div class="note">Aplikasi ini menyimpan catatan secara lokal di perangkat. Jika data browser dihapus atau kamu pindah perangkat, gunakan fitur ekspor untuk menyimpan cadangan.</div>
+</section>
+</main>
+<nav class="nav">
+ <button class="active" data-screen="home" onclick="showScreen('home')"><strong>⌂</strong>Beranda</button>
+ <button data-screen="schedule" onclick="showScreen('schedule')"><strong>▦</strong>Jadwal</button>
+ <button data-screen="session" onclick="startToday()"><strong>▶</strong>Latihan</button>
+ <button data-screen="progress" onclick="showScreen('progress')"><strong>↗</strong>Progress</button>
+</nav>
+<script>
+const plans=[
+ {id:'push',day:'Senin',name:'Push — Dada, bahu & trisep',type:'Strength',duration:35,desc:'Latihan dorong dengan dumbbell dan berat badan.',ex:[
+  ['Knee Push-Up','2 set × 6–10 repetisi','Jaga badan tetap satu garis; lakukan pelan dan berhenti sebelum teknik rusak.'],
+  ['Dumbbell Floor Press','2 set × 8–12 tiap sisi','Berbaring, tekan dumbbell ke atas secara terkontrol. Gunakan satu tangan bergantian.'],
+  ['Dumbbell Shoulder Press','2 set × 6–10 tiap sisi','Mulai dari bahu, dorong ke atas tanpa melengkungkan pinggang.'],
+  ['Dumbbell Lateral Raise','2 set × 8–12 tiap sisi','Angkat ke samping sampai tinggi nyaman, siku sedikit menekuk.'],
+  ['Overhead Triceps Extension','2 set × 8–12','Pegang dumbbell dengan aman, tekuk dan luruskan siku perlahan.']
+ ]},
+ {id:'pull',day:'Selasa',name:'Pull — Punggung & bisep',type:'Strength',duration:35,desc:'Fokus pada tarikan dan kontrol bahu.',ex:[
+  ['One-Arm Dumbbell Row','2 set × 8–12 tiap sisi','Sangga tangan pada permukaan kokoh, tarik siku ke arah pinggang.'],
+  ['Bent-Over Dumbbell Row','2 set × 8–12','Condongkan pinggul dengan punggung netral, tarik dumbbell tanpa mengayun.'],
+  ['Reverse Fly','2 set × 8–12','Dengan badan condong, buka lengan ke samping menggunakan gerakan kecil terkontrol.'],
+  ['Biceps Curl','2 set × 8–12 tiap sisi','Siku dekat badan, hindari mengayunkan tubuh.'],
+  ['Hammer Curl','2 set × 8–12 tiap sisi','Telapak saling berhadapan, angkat dumbbell perlahan.']
+ ]},
+ {id:'recovery',day:'Rabu',name:'Pemulihan aktif & mobilitas',type:'Recovery',duration:15,desc:'Gerakan ringan, tanpa mengejar kelelahan.',ex:[
+  ['Jalan santai di tempat','3–5 menit','Langkah nyaman sambil bernapas normal.'],
+  ['Shoulder Rolls','2 set × 10 putaran','Putar bahu perlahan ke depan dan belakang.'],
+  ['Cat-Cow','2 set × 6 repetisi','Gerakkan punggung perlahan mengikuti napas.'],
+  ['Hip Hinge tanpa beban','2 set × 8 repetisi','Latih pola gerak pinggul tanpa beban tambahan.']
+ ]},
+ {id:'legs',day:'Kamis',name:'Legs — Kaki & pinggul',type:'Strength',duration:35,desc:'Latihan kaki dengan beban ringan dan kontrol.',ex:[
+  ['Goblet Squat','2 set × 8–12','Pegang dumbbell dekat dada, turun sejauh yang tetap nyaman.'],
+  ['Split Squat','2 set × 6–10 tiap sisi','Langkah satu kaki ke depan, turun perlahan dengan pegangan penyangga bila perlu.'],
+  ['Dumbbell Romanian Deadlift','2 set × 8–12','Dorong pinggul ke belakang, punggung netral, dumbbell dekat paha.'],
+  ['Glute Bridge','2 set × 10–12','Berbaring, tekuk lutut, angkat pinggul tanpa memaksa punggung.'],
+  ['Calf Raise','2 set × 10–15','Naikkan tumit dan turunkan perlahan sambil berpegangan bila perlu.']
+ ]},
+ {id:'mobility',day:'Jumat',name:'Mobilitas ringan',type:'Recovery',duration:10,desc:'Sesi opsional untuk menjaga tubuh tetap aktif.',ex:[
+  ['Jalan santai','3 menit','Pilih tempo yang nyaman.'],
+  ['Arm Circles','2 set × 10 putaran','Lingkaran kecil dan lembut.'],
+  ['Ankle Circles','2 set × 8 tiap sisi','Putar pergelangan kaki perlahan.'],
+  ['Peregangan ringan','3 menit','Tahan tanpa memantul dan jangan sampai nyeri.']
+ ]},
+ {id:'rest1',day:'Sabtu',name:'Istirahat',type:'Rest',duration:0,desc:'Tidak ada latihan terjadwal. Pulihkan tenaga.',ex:[]},
+ {id:'rest2',day:'Minggu',name:'Istirahat',type:'Rest',duration:0,desc:'Tidak ada latihan terjadwal. Siapkan minggu berikutnya.',ex:[]}
+];
+const warmups=['Jalan di tempat — 1 menit','Arm circles — 10 putaran tiap arah','Shoulder rolls — 10 putaran','Hip hinge tanpa beban — 8 repetisi','Squat tanpa beban — 8 repetisi (untuk hari kaki)'];
+const cooldowns=['Jalan perlahan dan atur napas — 1 menit','Peregangan dada ringan — 20 detik','Peregangan bahu ringan — 20 detik tiap sisi','Peregangan paha belakang ringan — 20 detik tiap sisi','Tarik dan hembuskan napas perlahan — 5 siklus'];
+let data=JSON.parse(localStorage.getItem('mwt_data')||'{"history":[],"settings":{},"checks":{}}');
+let currentPlan=null,timerSeconds=60,timerInterval=null;
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem('mwt_data',JSON.stringify(data));}
+function todayIndex(){return (new Date().getDay()+6)%7}
+function dateKey(d=new Date()){return d.toISOString().slice(0,10)}
+function fmtDate(d){return d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===id));if(id==='progress')renderProgress();if(id==='schedule')renderSchedule();if(id==='home')renderHome();if(id==='settings')loadSettings();window.scrollTo(0,0)}
+function planForToday(){return plans[todayIndex()]}
+function renderHome(){
+ $('todayLabel').textContent=fmtDate(new Date());let p=planForToday();$('greeting').textContent=(data.settings.name?`Halo, ${data.settings.name}.`:'Rencana latihanmu hari ini');$('heroTitle').textContent=p.type==='Rest'?'Hari istirahat. Pulihkan tenaga.':p.name;$('heroDesc').textContent=p.desc;$('heroAction').textContent=p.type==='Rest'?'Lihat jadwal →':'Mulai latihan →';$('heroAction').onclick=()=>p.type==='Rest'?showScreen('schedule'):startPlan(p.id);
+ const hist=data.history;const weekStart=new Date();weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));weekStart.setHours(0,0,0,0);const wh=hist.filter(x=>new Date(x.date)>=weekStart);$('weekCount').textContent=wh.length;$('totalCount').textContent=hist.length;$('minuteCount').textContent=hist.reduce((a,x)=>a+(+x.minutes||0),0);$('streakCount').textContent=calcStreak();
+ $('weekPreview').innerHTML=plans.map((x,i)=>`<div class="card row"><div><div class="day">${x.day}</div><h3>${x.name}</h3><div class="sub">${x.type==='Rest'?'Pemulihan':x.duration+' menit perkiraan'}</div></div><span class="tag">${x.type==='Rest'?'REST':x.type==='Recovery'?'RINGAN':'PPL'}</span></div>`).join('');
+}
+function calcStreak(){let n=0,d=new Date();let set=new Set(data.history.map(x=>x.date));while(set.has(dateKey(d))){n++;d.setDate(d.getDate()-1)}return n}
+function renderSchedule(){
+ $('scheduleFilters').innerHTML='<button class="pill active" onclick="filterPlans(&quot;all&quot;,this)">Semua</button><button class="pill" onclick="filterPlans(&quot;Strength&quot;,this)">Strength</button><button class="pill" onclick="filterPlans(&quot;Recovery&quot;,this)">Pemulihan</button><button class="pill" onclick="filterPlans(&quot;Rest&quot;,this)">Istirahat</button>';filterPlans('all');
+}
+function filterPlans(type,btn){document.querySelectorAll('#scheduleFilters .pill').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');$('scheduleList').innerHTML=plans.filter(p=>type==='all'||p.type===type).map(p=>`<div class="card"><div class="row"><div><div class="day">${p.day}</div><h3>${p.name}</h3><div class="sub">${p.desc}</div></div><span class="tag">${p.type==='Rest'?'REST':p.duration+' MIN'}</span></div><div style="margin-top:12px"><button class="secondary" onclick="startPlan('${p.id}')" ${p.type==='Rest'?'disabled':''}>${p.type==='Rest'?'Hari istirahat':'Mulai sesi'}</button> ${p.type!=='Rest'?`<button class="smallbtn" onclick="showPlanDetails('${p.id}')">Lihat gerakan</button>`:''}</div><div id="details-${p.id}" class="sub" style="margin-top:8px;display:none"></div></div>`).join('')}
+function showPlanDetails(id){let p=plans.find(x=>x.id===id),el=$('details-'+id);el.style.display=el.style.display==='none'?'block':'none';el.innerHTML=p.ex.map((e,i)=>`${i+1}. <b>${e[0]}</b> — ${e[1]}<br><span class="muted">${e[2]}</span>`).join('<br><br>')}
+function startToday(){let p=planForToday();if(p.type==='Rest'){showScreen('schedule');return}startPlan(p.id)}
+function startPlan(id){currentPlan=plans.find(p=>p.id===id);if(!currentPlan)return;showScreen('session');$('sessionTitle').textContent=currentPlan.name;$('sessionSubtitle').textContent=currentPlan.desc;$('sessionNote').value='';$('sessionMinutes').value=currentPlan.duration||15;
+ $('warmupList').innerHTML=warmups.map((x,i)=>`<div class="listitem"><div class="num">${i+1}</div><div class="sub">${x}</div></div>`).join('');
+ $('cooldownList').innerHTML=cooldowns.map((x,i)=>`<div class="listitem"><div class="num">${i+1}</div><div class="sub">${x}</div></div>`).join('');
+ $('exerciseList').innerHTML=currentPlan.ex.map((e,i)=>{let key=currentPlan.id+'-'+i;return `<div class="exercise"><label><input type="checkbox" class="exdone" data-key="${key}" onchange="updateExerciseProgress()"> <span>${e[0]}</span></label><div class="sub" style="margin:6px 0 0 28px">${e[1]}<br>${e[2]}</div><div class="sets">${[1,2].map(n=>`<label class="setcheck"><input type="checkbox" onchange="updateExerciseProgress()"> Set ${n}</label>`).join('')}</div></div>`}).join('');
+ updateExerciseProgress();resetTimer();showScreen('session');
+}
+function updateExerciseProgress(){let all=[...document.querySelectorAll('.exdone')],done=all.filter(x=>x.checked).length;$('exerciseProgress').textContent=`${done}/${all.length} gerakan ditandai selesai`}
+function resetTimer(){clearInterval(timerInterval);timerInterval=null;timerSeconds=60;updateTimer();$('timerToggle').textContent='Mulai timer'}
+function updateTimer(){$('timerDisplay').textContent=String(Math.floor(timerSeconds/60)).padStart(2,'0')+':'+String(timerSeconds%60).padStart(2,'0')}
+function timerAdjust(n){timerSeconds=Math.max(0,Math.min(5999,timerSeconds+n));updateTimer()}
+function toggleTimer(){if(timerInterval){clearInterval(timerInterval);timerInterval=null;$('timerToggle').textContent='Lanjutkan';return}$('timerToggle').textContent='Jeda';timerInterval=setInterval(()=>{timerSeconds--;updateTimer();if(timerSeconds<=0){clearInterval(timerInterval);timerInterval=null;$('timerToggle').textContent='Mulai lagi';if(navigator.vibrate)navigator.vibrate([150,80,150]);}},1000)}
+function finishSession(){if(!currentPlan)return;let checked=[...document.querySelectorAll('.exdone')].filter(x=>x.checked).length;if(!confirm(`Simpan sesi ${currentPlan.name}?`))return;data.history.unshift({id:Date.now(),date:dateKey(),plan:currentPlan.name,planId:currentPlan.id,minutes:Math.max(1,Math.min(180,+$('sessionMinutes').value||currentPlan.duration)),done:checked,total:currentPlan.ex.length,note:$('sessionNote').value.trim()});save();resetTimer();showScreen('progress')}
+function renderProgress(){let h=data.history;$('pTotal').textContent=h.length;$('pMinutes').textContent=h.reduce((a,x)=>a+(+x.minutes||0),0);let days=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let key=dateKey(d);days.push({key,label:d.toLocaleDateString('id-ID',{weekday:'short'}),n:h.filter(x=>x.date===key).length})}let max=Math.max(1,...days.map(x=>x.n));$('weeklyBars').innerHTML=days.map(x=>`<div style="display:grid;grid-template-columns:42px 1fr 22px;gap:9px;align-items:center;margin:11px 0"><span class="sub">${x.label}</span><div class="bar"><i style="width:${x.n/max*100}%"></i></div><b style="font-size:12px">${x.n}</b></div>`).join('');$('historyList').innerHTML=h.length?h.map(x=>`<div class="card"><div class="row"><div><h3>${x.plan}</h3><div class="sub">${new Date(x.date+'T12:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})} · ${x.minutes} menit</div></div><span class="tag">${x.done}/${x.total} gerakan</span></div>${x.note?`<p class="sub">${escapeHtml(x.note)}</p>`:''}<div style="text-align:right;margin-top:8px"><button class="smallbtn" onclick="deleteHistory(${x.id})">Hapus catatan</button></div></div>`).join(''):'<div class="empty">Belum ada sesi tersimpan. Selesaikan latihan pertamamu untuk melihat riwayat.</div>'}
+function deleteHistory(id){if(confirm('Hapus catatan latihan ini?')){data.history=data.history.filter(x=>x.id!==id);save();renderProgress();renderHome()}}
+function loadSettings(){$('profileName').value=data.settings.name||'';$('equipment').value=data.settings.equipment||'Dumbbell 5 kg (1 buah)'}
+function saveSettings(){data.settings.name=$('profileName').value.trim();data.settings.equipment=$('equipment').value;save();alert('Pengaturan tersimpan.');renderHome()}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='my-workout-backup.json';a.click();URL.revokeObjectURL(url)}
+function resetData(){if(confirm('Semua riwayat dan pengaturan akan dihapus. Lanjutkan?')){localStorage.removeItem('mwt_data');data={history:[],settings:{},checks:{}};renderHome();showScreen('home')}}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+renderHome();
+</script>
+</body></html>
